@@ -16,7 +16,7 @@ import android.view.WindowInsets;
 import android.view.View;
 import android.widget.*;
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.Collections;
 import java.util.List;
 
 // Runtime permission is checked before enumerating or connecting; revocation is handled as an error.
@@ -149,7 +149,7 @@ public final class MainActivity extends Activity {
             } else if (!adapter.isEnabled()) message="Activez le Bluetooth dans les paramètres Android.";
             else {
                 devices.addAll(adapter.getBondedDevices());
-                devices.sort(Comparator.comparing(BluetoothDevice::getAddress));
+                Collections.sort(devices,(a,b)->a.getAddress().compareTo(b.getAddress()));
                 for (BluetoothDevice d:devices) names.add((d.getName()==null?"Appareil Bluetooth":d.getName())+" · "+d.getAddress());
                 message=devices.isEmpty()?"Aucun appareil appairé. Appairez le Vgate.":"Sélectionnez votre Vgate ELM327 (Bluetooth classique).";
             }
