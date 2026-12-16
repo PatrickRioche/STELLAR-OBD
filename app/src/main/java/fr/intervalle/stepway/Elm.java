@@ -21,6 +21,7 @@ final class Elm {
     Elm(Port p) { port = p; }
 
     private String ask(String cmd) throws IOException {
+        ReadOnlyPolicy.requireAllowed(cmd);
         String raw = port.exchange(cmd);
         if (raw == null || raw.length() > 2048) throw fail("Réponse du boîtier invalide.");
         StringBuilder clean = new StringBuilder();
@@ -72,7 +73,7 @@ final class Elm {
         if (rx.equals("7E8")) {
             if (!(cmd.equals("010C") || cmd.equals("010D"))) throw fail("Requête moteur bloquée.");
         } else if (rx.equals("763")) {
-            if (!cmd.matches("10C0|1081|2180|22020[1-4]|310200")) throw fail("Requête compteur bloquée.");
+            if (!cmd.matches("10C0|1081|2180|22020[1-4]")) throw fail("Requête compteur bloquée.");
         } else throw fail("Adresse non sélectionnée.");
         String raw = ask(cmd);
         if (raw.contains("NODATA") || raw.contains("UNABLETOCONNECT") || raw.contains("CANERROR"))
