@@ -88,7 +88,7 @@ public final class MainActivity extends Activity {
         LinearLayout metrics=new LinearLayout(this);
         metrics.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout left=new LinearLayout(this), right=new LinearLayout(this);
-        left.setOrientation(1); right.setOrientation(1);
+        left.setOrientation(LinearLayout.VERTICAL); right.setOrientation(LinearLayout.VERTICAL);
         metrics.addView(left,new LinearLayout.LayoutParams(0,-2,1));
         metrics.addView(right,new LinearLayout.LayoutParams(0,-2,1));
         km=label("—",32,ACCENT,true); days=label("—",32,ACCENT,true);
@@ -116,7 +116,7 @@ public final class MainActivity extends Activity {
         return t;
     }
     private LinearLayout panel(LinearLayout root) {
-        LinearLayout p=new LinearLayout(this); p.setOrientation(1);
+        LinearLayout p=new LinearLayout(this); p.setOrientation(LinearLayout.VERTICAL);
         p.setPadding(dp(16),dp(14),dp(16),dp(16));
         GradientDrawable bg=new GradientDrawable(); bg.setColor(PANEL); bg.setCornerRadius(dp(18)); p.setBackground(bg);
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2); lp.topMargin=dp(18); lp.bottomMargin=dp(6);
