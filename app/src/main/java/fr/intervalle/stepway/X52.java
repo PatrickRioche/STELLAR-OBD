@@ -9,8 +9,6 @@ import static fr.intervalle.stepway.Elm.fail;
 final class X52 {
     interface Events {
         void progress(String label);
-        // Must refuse if foreground, user approval or durable pre-send marker is lost.
-        void beforeSend() throws IOException;
     }
     interface Clock { long millis(); }
 
@@ -85,22 +83,20 @@ final class X52 {
         return volts;
     }
 
-    Reading read() throws IOException { return transact(null); }
+    Reading read() throws IOException { return transact(); }
 
+    // Intentionally impossible in the v0.1.0 binary, even with a valid reading.
     Reading resetAfterConfirmation(Reading previous) throws IOException {
-        if (previous==null || previous.full() || !previous.fresh(clock.millis()))
-            throw fail("Relisez le compteur avant de confirmer.");
-        return transact(previous);
+        throw fail("Remise à zéro désactivée : aucune écriture véhicule validée.");
     }
 
-    private Reading transact(Reading previous) throws IOException {
+    private Reading transact() throws IOException {
         if (started) throw fail("Session déjà utilisée.");
         started=true;
         event.progress("Initialisation du Vgate");
         elm.open();
         voltage();
         event.progress("Contrôle de l’arrêt du véhicule");
-        long start=clock.millis();
         stopped();
         event.progress("Identification du compteur");
         elm.cluster();
@@ -109,26 +105,8 @@ final class X52 {
         byte[] id=identify();
         event.progress("Lecture des échéances");
         Reading now=counters(id,voltage());
-        if (previous==null) {
-            closeSession();
-            return now;
-        }
-        if (!previous.sameSettings(now) || previous.km!=now.km || previous.days!=now.days ||
-            now.full() || !previous.fresh(clock.millis()))
-            throw fail("Le compteur, l’échéance ou la validité de la lecture a changé. Relisez le compteur.");
-        if (clock.millis()-start > 8000 || clock.millis()<start)
-            throw fail("La liaison est trop lente pour garantir un contrôle récent. Relisez le compteur.");
-        event.beforeSend();
-        // One attempt. Never repeat this command, even if the reply is lost.
-        elm.request("310200", "710200", 3);
-        event.progress("Vérification de la nouvelle échéance");
-        try { Thread.sleep(500); }
-        catch (InterruptedException ex) { Thread.currentThread().interrupt(); throw fail("Vérification interrompue."); }
-        Reading after=counters(identify(),voltage());
         closeSession();
-        if (!now.sameSettings(after) || !after.full())
-            throw fail("La relecture ne confirme pas le retour aux valeurs initiales.");
-        return after;
+        return now;
     }
 
     private void closeSession() {
